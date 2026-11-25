@@ -75,7 +75,7 @@
 
 <!-- ISI DUA NILAI INI DARI DASHBOARD SUPABASE > Project Settings > API -->
 <script>
-const SUPABASE_URL = "https://vfimjafuslygvwwyqwks.supabase.co";
+  const SUPABASE_URL = "https://vfimjafuslygvwwyqwks.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
 </script>
 
@@ -387,7 +387,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
         <h2 style="font-size:26px;margin:8px 0 14px">Sertifikat Kompetensi</h2>
         <p style="margin:0">Diberikan kepada</p>
         <h1 style="margin:6px 0 14px">${esc(me.name || "Siswa")}</h1>
-        <p style="margin:0">atas keberhasilan menyelesaikan ${ls.length} materi ${esc(LANGS[k].name)} dan disetujui admin.</p>
+        <p style="margin:0">atas keberhasilan menyelesaikan ${ls.length} materi ${esc(LANGS[k])} dan disetujui admin.</p>
         <p class="q" style="margin-top:18px">${date} | No. ${no}</p>
         <button class="btn small no-print" data-print="${k}" style="margin-top:14px">Simpan sebagai PDF</button>
       </div>`;
