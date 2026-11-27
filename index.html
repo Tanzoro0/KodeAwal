@@ -75,7 +75,7 @@
 
 <!-- ISI DUA NILAI INI DARI DASHBOARD SUPABASE > Project Settings > API -->
 <script>
-  const SUPABASE_URL = "https://vfimjafuslygvwwyqwks.supabase.co";
+const SUPABASE_URL = "https://vfimjafuslygvwwyqwks.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
 </script>
 
@@ -527,6 +527,11 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
     const ok = unlocked(l), s = subs[l.id], p = prog[l.id] || {};
     const body = l.body && l.body.trim() ? esc(l.body) : "Materi ini belum diisi. Admin dapat menambahkannya dari menu Edit materi.";
     const quizHtml = (l.quiz || []).length ? "" : "";
+    const canSend = ok && p.watched && !(s && (s.status === "approved" || s.status === "pending"));
+    const ptype = s && s.proof_type ? s.proof_type : "link";
+    const linkVal = s && s.proof_type === "link" ? (s.proof_text || "") : "";
+    const codeVal = s && s.proof_type === "code" ? (s.proof_text || "") : "";
+    const proofMsg = !ok ? "Materi terkunci." : !p.watched ? "Tandai sudah dibaca dulu." : s && s.status === "approved" ? "Disetujui admin." : s && s.status === "pending" ? "Menunggu review admin." : s && s.status === "rejected" ? "Ditolak. Kirim bukti yang lebih jelas." : "";
     $("lessonView").innerHTML = `
       <h2 style="margin-top:0">${esc(l.title)}</h2>
       ${ok ? "" : "<p class='msg warn'>Materi ini terkunci. Selesaikan materi sebelumnya dan dapatkan persetujuan admin.</p>"}
@@ -534,12 +539,19 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
       ${ok && !p.watched ? "<div class='row'><button class='btn ghost small' id='readBtn'>Tandai sudah dibaca</button></div>" : ""}
       <div class="panel">
         <h3>Kirim bukti latihan</h3>
-        <p>Buat program atau halaman kecil tentang "${esc(l.title)}", ambil screenshot hasilnya, lalu kirim.</p>
-        <input type="file" id="file" accept="image/*" ${ok && p.watched ? "" : "disabled"}>
-        <img id="preview" class="shot hidden" alt="">
-        <div class="row"><button class="btn" id="sendBtn" disabled>Kirim screenshot</button></div>
-        <div class="msg" id="sendMsg">${!ok ? "Materi terkunci." : !p.watched ? "Tandai sudah dibaca dulu." : s && s.status === "approved" ? "Disetujui admin." : s && s.status === "pending" ? "Menunggu review admin. Kamu bisa mengirim ulang jika ingin mengganti." : s && s.status === "rejected" ? "Ditolak. Kirim screenshot yang lebih jelas." : ""}</div>
-        ${s && s.status === "approved" ? "" : ""}
+        <p>Buat program atau halaman kecil tentang "${esc(l.title)}". Setelah selesai, kirim link GitHub atau tempel kodenya di bawah.</p>
+        <div class="row" style="margin-top:0">
+          <label style="cursor:pointer"><input type="radio" name="proofType" value="link" ${ptype === "link" ? "checked" : ""} ${canSend ? "" : "disabled"}> Link GitHub</label>
+          <label style="cursor:pointer"><input type="radio" name="proofType" value="code" ${ptype === "code" ? "checked" : ""} ${canSend ? "" : "disabled"}> Tulis kode</label>
+        </div>
+        <div id="linkBox" class="${ptype === "link" ? "" : "hidden"}" style="margin-top:10px">
+          <input class="field" id="proofLink" type="url" placeholder="https://github.com/namamu/nama-repo" value="${esc(linkVal)}" ${canSend ? "" : "disabled"}>
+        </div>
+        <div id="codeBox" class="${ptype === "code" ? "" : "hidden"}" style="margin-top:10px">
+          <textarea class="field" id="proofCode" placeholder="Tempel kode programmu di sini" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:160px" ${canSend ? "" : "disabled"}>${esc(codeVal)}</textarea>
+        </div>
+        <div class="row"><button class="btn" id="sendBtn" ${canSend ? "" : "disabled"}>Kirim bukti</button></div>
+        <div class="msg" id="sendMsg">${proofMsg}</div>
       </div>
       <div class="panel">
         <h3>Catatan pribadi</h3>
@@ -582,29 +594,32 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
     $("bookmark").addEventListener("click", async () => {
       await saveProgress(l.id, { bookmarked: !p.bookmarked }); renderLesson();
     });
-    $("file").addEventListener("change", e => {
-      pendingFile = e.target.files[0] || null;
-      const img = $("preview");
-      if (pendingFile) { img.src = URL.createObjectURL(pendingFile); img.classList.remove("hidden"); }
-      $("sendBtn").disabled = !pendingFile;
-    });
+    document.querySelectorAll("input[name='proofType']").forEach(r => r.addEventListener("change", () => {
+      $("linkBox").classList.toggle("hidden", r.value !== "link" || !r.checked);
+      $("codeBox").classList.toggle("hidden", r.value !== "code" || !r.checked);
+    }));
     $("sendBtn").addEventListener("click", () => sendProof(l));
   }
 
   async function sendProof(l) {
     const msg = $("sendMsg");
-    if (!pendingFile) { msg.className = "msg warn"; msg.textContent = "Pilih screenshot dulu."; return; }
+    const type = document.querySelector("input[name='proofType']:checked");
+    const kind = type ? type.value : "link";
+    let text;
+    if (kind === "link") {
+      text = $("proofLink").value.trim();
+      if (!/^https:\/\/\S+$/i.test(text)) { msg.className = "msg warn"; msg.textContent = "Masukkan link yang diawali https://"; return; }
+    } else {
+      text = $("proofCode").value.replace(/\s+$/, "");
+      if (!text.trim()) { msg.className = "msg warn"; msg.textContent = "Tulis kode dulu."; return; }
+      if (text.length > 5000) { msg.className = "msg warn"; msg.textContent = "Kode maksimal 5000 karakter."; return; }
+    }
     const btn = $("sendBtn"); btn.disabled = true;
     msg.className = "msg"; msg.textContent = "Mengirim...";
-    const ext = (pendingFile.name.split(".").pop() || "png").toLowerCase();
-    const path = `${me.id}/${l.id}.${ext}`;
-    const up = await sb.storage.from("screenshots").upload(path, pendingFile, { upsert: true, contentType: pendingFile.type });
-    if (up.error) { msg.className = "msg warn"; msg.textContent = "Gagal upload: " + up.error.message; btn.disabled = false; return; }
     const { error } = await sb.from("submissions").upsert(
-      { user_id: me.id, lesson_id: l.id, image_path: path, status: "pending", created_at: new Date().toISOString(), reviewed_at: null, reviewed_by: null },
+      { user_id: me.id, lesson_id: l.id, image_path: null, proof_type: kind, proof_text: text, status: "pending", created_at: new Date().toISOString(), reviewed_at: null, reviewed_by: null },
       { onConflict: "user_id,lesson_id" });
     if (error) { msg.className = "msg warn"; msg.textContent = "Gagal menyimpan bukti: " + error.message; btn.disabled = false; return; }
-    pendingFile = null;
     await loadMine();
     renderLearn();
   }
@@ -636,22 +651,27 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
   async function renderAdminReview() {
     const box = $("ad-review");
     box.innerHTML = "<p>Memuat...</p>";
-    const { data, error } = await sb.from("submissions").select("id,user_id,lesson_id,image_path,created_at,status,lessons(title,lang)").eq("status", "pending").order("created_at");
+    const { data, error } = await sb.from("submissions").select("id,user_id,lesson_id,image_path,proof_type,proof_text,created_at,status,lessons(title,lang)").eq("status", "pending").order("created_at");
     if (error) { box.innerHTML = `<p class="msg warn">${esc(error.message)}</p>`; return; }
     if (!data.length) { box.innerHTML = "<p>Tidak ada bukti yang menunggu review.</p>"; return; }
     const names = await userNames(data.map(d => d.user_id));
     box.innerHTML = "";
     for (const s of data) {
-      const { data: signed } = await sb.storage.from("screenshots").createSignedUrl(s.image_path, 600);
+      let proofHtml = "";
+      if (s.proof_type === "link") {
+        proofHtml = `<p><a href="${esc(s.proof_text)}" target="_blank" rel="noopener">${esc(s.proof_text)}</a></p>`;
+      } else if (s.proof_type === "code") {
+        proofHtml = `<pre style="max-height:260px;overflow:auto;white-space:pre-wrap">${esc(s.proof_text)}</pre>`;
+      } else if (s.image_path) {
+        const { data: signed } = await sb.storage.from("screenshots").createSignedUrl(s.image_path, 600);
+        proofHtml = `<img class="shot" style="max-width:100%" src="${signed ? signed.signedUrl : ""}" alt="">`;
+      }
       const div = document.createElement("div");
       div.className = "panel";
-      div.innerHTML = `<div class="row" style="align-items:flex-start;">
-        <img class="shot" style="width:180px;height:120px;object-fit:cover;margin:0" src="${signed ? signed.signedUrl : ""}" alt="">
-        <div style="flex:1;min-width:200px">
-          <h3>${esc(s.lessons.title)}</h3>
-          <p>${esc(LANGS[s.lessons.lang])} | ${esc(names[s.user_id] || "Siswa")} | ${new Date(s.created_at).toLocaleDateString("id-ID")}</p>
-          <div class="row"><button class="btn small">Setujui</button><button class="btn small ghost">Tolak</button></div>
-        </div></div>`;
+      div.innerHTML = `<h3>${esc(s.lessons.title)}</h3>
+        <p>${esc(LANGS[s.lessons.lang])} | ${esc(names[s.user_id] || "Siswa")} | ${new Date(s.created_at).toLocaleDateString("id-ID")}</p>
+        ${proofHtml}
+        <div class="row"><button class="btn small">Setujui</button><button class="btn small ghost">Tolak</button></div>`;
       const [ok, no] = div.querySelectorAll("button");
       ok.addEventListener("click", () => decide(s.id, "approved"));
       no.addEventListener("click", () => decide(s.id, "rejected"));
