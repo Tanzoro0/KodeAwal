@@ -283,7 +283,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
     $("auth").classList.add("hidden");
     $("links").classList.remove("hidden");
     $("links").innerHTML = "<button data-go='home'>Beranda</button><button data-go='learn'>Belajar</button><button data-go='progress'>Progres</button><button data-go='certificate'>Sertifikat</button>" +
-      (me.role === "admin" ? "<button data-go='admin'>Admin</button>" : "");
+      (isReviewer() ? "<button data-go='admin'>" + (me.role === "admin" ? "Admin" : "Pengajar") + "</button>" : "");
     $("links").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
     renderAccount();
     $("brand").addEventListener("click", e => { e.preventDefault(); go("home"); });
@@ -349,7 +349,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
     box.innerHTML = data.map(d => `
       <div style="border-bottom:1px solid var(--line);padding:10px 0">
         <div class="q">${esc(names[d.user_id] || "Siswa")} | ${new Date(d.created_at).toLocaleString("id-ID")}
-          ${d.user_id === me.id || me.role === "admin" ? ` | <button class="btn ghost small" data-del="${d.id}" style="padding:2px 8px">Hapus</button>` : ""}
+          ${d.user_id === me.id || isReviewer() ? ` | <button class="btn ghost small" data-del="${d.id}" style="padding:2px 8px">Hapus</button>` : ""}
         </div>
         <p class="txt" style="margin:4px 0 0;white-space:pre-wrap">${esc(d.body)}</p>
       </div>`).join("");
@@ -402,6 +402,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
   }
 
   // ---------- Akun ----------
+  function isReviewer() { return !!me && (isReviewer() || me.role === "pengajar"); }
   const ROLE_LABEL = { siswa: "Siswa", pengajar: "Pengajar", admin: "Admin" };
   function initials(name) {
     return (name || "S").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -699,11 +700,21 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
     ]);
     const rows = (profs || []).map(p => {
       const mine = (subsAll || []).filter(s => s.user_id === p.id);
-      return { name: p.name, role: p.role, approved: mine.filter(s => s.status === "approved").length, pending: mine.filter(s => s.status === "pending").length };
+      return { id: p.id, name: p.name, role: p.role, approved: mine.filter(s => s.status === "approved").length, pending: mine.filter(s => s.status === "pending").length };
     });
+    const canChange = me.role === "admin";
     box.innerHTML = `<div class="scroll"><table><thead><tr><th>Nama</th><th>Peran</th><th>Disetujui</th><th>Menunggu</th></tr></thead><tbody>
-      ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.role)}</td><td>${r.approved}</td><td>${r.pending}</td></tr>`).join("")}
+      ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${canChange && r.id !== me.id
+        ? `<select class="field" style="margin:0;max-width:140px" data-role="${r.id}">
+            ${["siswa", "pengajar", "admin"].map(x => `<option value="${x}" ${x === r.role ? "selected" : ""}>${x}</option>`).join("")}
+          </select>`
+        : esc(r.role)}</td><td>${r.approved}</td><td>${r.pending}</td></tr>`).join("")}
     </tbody></table></div>`;
+    box.querySelectorAll("[data-role]").forEach(sel => sel.addEventListener("change", async () => {
+      const { error } = await sb.from("profiles").update({ role: sel.value }).eq("id", sel.dataset.role);
+      if (error) alert("Gagal mengubah peran: " + error.message);
+      renderAdminStudents();
+    }));
   }
 
   async function renderAdminContent() {
