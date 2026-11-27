@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifikasi Sertifikat - KodeAwal</title>
+<style>
+  :root { --bg:#fff; --surface:#f6f6f4; --text:#1a1a1a; --muted:#6b6b6b; --line:#e3e3df; --hover:#6fb39b; --ok:#2f5d50; --warn:#8a6a1f; box-sizing:border-box; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151515; --surface:#1e1e1e; --text:#ececec; --muted:#9a9a9a; --line:#2e2e2e; --hover:#3f8a74; --ok:#8fc7b4; --warn:#d4b36a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.6; }
+  a { color:inherit; }
+  .wrap { max-width:640px; margin:0 auto; padding:40px 20px; }
+  h1 { font-size:26px; margin:0 0 8px; }
+  p { color:var(--muted); margin:0 0 12px; }
+  input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; }
+  input:focus { outline:1px solid var(--text); }
+  button { margin-top:10px; border:1px solid var(--text); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:8px; font:inherit; cursor:pointer; }
+  button:hover { background:var(--hover); border-color:var(--hover); color:#fff; }
+  .result { margin-top:24px; border:1px solid var(--line); border-radius:10px; padding:24px; }
+  .result.valid { border-color:var(--ok); }
+  .result h2 { margin:0 0 8px; font-size:20px; }
+  .result.valid h2 { color:var(--ok); }
+  .result.invalid h2 { color:var(--warn); }
+  .txt { color:var(--text); margin:4px 0; }
+  .back { display:inline-block; margin-top:24px; font-size:14px; }
+  .back:hover { color:var(--hover); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Verifikasi Sertifikat</h1>
+  <p>Masukkan nomor sertifikat untuk memeriksa keasliannya. Contoh: KA-C-1A2B3C4D</p>
+  <input id="no" type="text" placeholder="KA-C-XXXXXXXX" autocomplete="off">
+  <button id="check">Periksa</button>
+  <div id="result"></div>
+  <a class="back" href="index.html">Kembali ke KodeAwal</a>
+</div>
+
+<!-- ISI DENGAN NILAI YANG SAMA SEPERTI DI index.html -->
+<script>
+  const SUPABASE_URL = "ISI_URL_SUPABASE";
+  const SUPABASE_ANON_KEY = "ISI_ANON_KEY";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const LANGS = { c: "Bahasa C", py: "Python", html: "HTML", css: "CSS", js: "JavaScript" };
+  const sb = SUPABASE_URL.startsWith("ISI_") ? null : supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function check() {
+    const no = $("no").value.trim();
+    const out = $("result");
+    if (!no) { out.innerHTML = ""; return; }
+    if (!sb) { out.innerHTML = '<p>Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu.</p>'; return; }
+    out.innerHTML = "<p>Memeriksa...</p>";
+    const { data, error } = await sb.rpc("verify_certificate", { p_no: no });
+    if (error) { out.innerHTML = `<p>Gagal memeriksa: ${esc(error.message)}</p>`; return; }
+    if (!data || !data.valid) {
+      out.innerHTML = `<div class="result invalid"><h2>Tidak valid</h2>
+        <p>Nomor sertifikat tidak ditemukan, atau materi belum lengkap disetujui admin.</p></div>`;
+      return;
+    }
+    const date = new Date(data.completed_on).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    out.innerHTML = `<div class="result valid">
+      <h2>Sertifikat valid</h2>
+      <p class="txt">Diberikan kepada <strong>${esc(data.name)}</strong></p>
+      <p class="txt">Bahasa: ${esc(LANGS[data.lang] || data.lang)}</p>
+      <p class="txt">Materi disetujui: ${esc(data.total)} dari ${esc(data.total)}</p>
+      <p class="txt">Selesai pada: ${esc(date)}</p>
+      <p class="txt">No. ${esc($("no").value.trim().toUpperCase())}</p>
+    </div>`;
+  }
+
+  $("check").addEventListener("click", check);
+  $("no").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  const q = new URLSearchParams(location.search).get("no");
+  if (q) { $("no").value = q; check(); }
+</script>
+</body>
+</html>
