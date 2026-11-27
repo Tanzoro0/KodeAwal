@@ -109,6 +109,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
   <section id="v-certificate" class="hidden">
     <h1>Sertifikat</h1>
     <p>Sertifikat tiap bahasa terbuka setelah semua materinya disetujui admin.</p>
+    <p class="q">Tips cetak: di jendela cetak, matikan opsi <strong>Headers and footers</strong> (atau Kepala dan kaki) agar tanggal dan judul browser tidak ikut tercetak.</p>
     <div id="certList"></div>
   </section>
 
@@ -390,6 +391,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_0i-yYlyWnr2vRCZv_vp1Iw_6283ba_I";
         <p style="margin:0">atas keberhasilan menyelesaikan ${ls.length} materi ${esc(LANGS[k])} dan disetujui admin.</p>
         <p class="q" style="margin-top:18px">${date} | No. ${no}</p>
         <button class="btn small no-print" data-print="${k}" style="margin-top:14px">Simpan sebagai PDF</button>
+        <p class="q no-print" style="margin-top:10px">Verifikasi: <a href="verifikasi.html?no=${no}">verifikasi.html?no=${no}</a></p>
       </div>`;
     }).join("");
     box.querySelectorAll("[data-print]").forEach(b => b.addEventListener("click", () => {
