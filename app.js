@@ -216,7 +216,7 @@ const $ = id => document.getElementById(id);
   }
 
   // ---------- Akun ----------
-  function isReviewer() { return !!me && (isReviewer() || me.role === "pengajar"); }
+  function isReviewer() { return !!me && (me.role === "admin" || me.role === "pengajar"); }
   const ROLE_LABEL = { siswa: "Siswa", pengajar: "Pengajar", admin: "Admin" };
   function initials(name) {
     return (name || "S").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
