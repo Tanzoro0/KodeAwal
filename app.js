@@ -5,19 +5,17 @@ const $ = id => document.getElementById(id);
   if (SUPABASE_URL.startsWith("ISI_")) {
     document.body.insertAdjacentHTML("afterbegin", "<p class='wrap' style='color:var(--warn)'>Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html terlebih dahulu.</p>");
   }
-  // Dibaca sebelum Supabase membersihkan alamat, untuk mendeteksi konfirmasi email
   const justConfirmed = /type=(signup|email|recovery)/.test(location.hash) || /access_token=/.test(location.hash) || new URLSearchParams(location.search).get("type") === "signup";
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  let me = null;           // profil pengguna
-  let lessons = [];        // semua materi, urut lang lalu position
-  let subs = {};           // lesson_id -> submission milik saya
-  let prog = {};           // lesson_id -> progress milik saya
+  let me = null;          
+  let lessons = [];
+  let subs = {};
+  let prog = {};
   let cur = { lang: "c", lesson: null };
   let signupMode = false;
   let pendingFile = null;
 
-  // ---------- Data ----------
   const langLessons = lang => lessons.filter(l => l.lang === lang);
   function unlocked(l) {
     const same = langLessons(l.lang);
@@ -55,7 +53,6 @@ const $ = id => document.getElementById(id);
     return error;
   }
 
-  // ---------- Auth ----------
   function showAuth(msg) {
     $("auth").classList.remove("hidden");
     ["v-home", "v-learn", "v-progress", "v-admin", "v-account", "v-certificate"].forEach(v => $(v).classList.add("hidden"));
@@ -87,7 +84,6 @@ const $ = id => document.getElementById(id);
     $("authBtn").disabled = false;
   });
 
-  // ---------- Aplikasi ----------
   async function start() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return showAuth();
@@ -120,7 +116,6 @@ const $ = id => document.getElementById(id);
     history.replaceState(null, "", "#" + view);
   }
 
-  // ---------- Latihan soal ----------
   function renderQuiz(l, p) {
     const box = $("quizBox");
     const qs = Array.isArray(l.quiz) ? l.quiz : [];
@@ -148,7 +143,6 @@ const $ = id => document.getElementById(id);
     $("quizMsg").textContent = err ? "Gagal menyimpan: " + err.message : "Skor: " + score + " dari " + qs.length;
   }
 
-  // ---------- Diskusi ----------
   let discussLesson = null;
   async function loadDiscussion(lessonId) {
     discussLesson = lessonId;
@@ -184,7 +178,6 @@ const $ = id => document.getElementById(id);
     loadDiscussion(lessonId);
   }
 
-  // ---------- Sertifikat ----------
   function renderCertificate() {
     const box = $("certList");
     box.innerHTML = Object.keys(LANGS).map(k => {
@@ -215,7 +208,6 @@ const $ = id => document.getElementById(id);
     }));
   }
 
-  // ---------- Akun ----------
   function isReviewer() { return !!me && (isReviewer() || me.role === "pengajar"); }
   const ROLE_LABEL = { siswa: "Siswa", pengajar: "Pengajar", admin: "Admin" };
   function initials(name) {
@@ -289,7 +281,6 @@ const $ = id => document.getElementById(id);
     $("accMsg").className = "msg ok"; $("accMsg").textContent = "Perubahan tersimpan.";
   }
 
-  // ---------- Beranda ----------
   function renderHome() {
     $("homeName").textContent = me.name || "Siswa";
     const doneAll = lessons.filter(l => subs[l.id] && subs[l.id].status === "approved").length;
@@ -316,7 +307,6 @@ const $ = id => document.getElementById(id);
     }));
   }
 
-  // ---------- Belajar ----------
   function renderLearn() {
     $("langTabs").innerHTML = Object.keys(LANGS).map(k =>
       `<button class="btn small ${k === cur.lang ? "" : "ghost"}" data-lang="${k}">${LANGS[k]}</button>`).join("");
@@ -439,7 +429,6 @@ const $ = id => document.getElementById(id);
     renderLearn();
   }
 
-  // ---------- Progres ----------
   function renderProgress() {
     const done = lessons.filter(l => subs[l.id] && subs[l.id].status === "approved").length;
     const watched = Object.values(prog).filter(p => p.watched).length;
@@ -454,7 +443,6 @@ const $ = id => document.getElementById(id);
     }).join("");
   }
 
-  // ---------- Admin ----------
   document.querySelectorAll("[data-ad]").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("[data-ad]").forEach(x => x.className = "btn small " + (x === b ? "" : "ghost"));
     ["review", "siswa", "materi"].forEach(k => $("ad-" + k).classList.toggle("hidden", k !== b.dataset.ad));
@@ -564,7 +552,6 @@ const $ = id => document.getElementById(id);
     });
   }
 
-  // ---------- Mulai ----------
   function showBanner(text) {
     const b = document.createElement("div");
     b.className = "panel"; b.style.marginTop = "0"; b.style.color = "var(--ok)";
