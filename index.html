@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  
+
+
+
 <header><div class="wrap nav">
   <a class="brand" href="#" id="brand">KodeAwal</a>
   <nav class="links hidden" id="links"></nav>
@@ -21,7 +23,7 @@
 </div></header>
 
 <main class="wrap">
-
+  <!-- AUTH -->
   <section id="auth" class="hidden" style="max-width:420px;">
     <h1 id="authTitle">Masuk</h1>
     <div id="signupFields" class="hidden"><input class="field" id="sName" placeholder="Nama lengkap"></div>
@@ -34,7 +36,7 @@
     <div class="msg" id="authMsg"></div>
   </section>
 
-
+  <!-- SERTIFIKAT -->
   <section id="v-certificate" class="hidden">
     <h1>Sertifikat</h1>
     <p>Sertifikat tiap bahasa terbuka setelah semua materinya disetujui admin.</p>
@@ -42,6 +44,7 @@
     <div id="certList"></div>
   </section>
 
+  <!-- AKUN -->
   <section id="v-account" class="hidden">
     <h1>Profil saya</h1>
     <div class="panel" style="max-width:560px">
@@ -67,16 +70,29 @@
     </div>
   </section>
 
+  <!-- BERANDA -->
   <section id="v-home" class="hidden">
-    <h1>Halo, <span id="homeName"></span></h1>
-    <p>Selamat datang di KodeAwal. Lanjutkan belajarmu atau pilih bahasa di bawah.</p>
-    <div class="row"><button class="btn" id="continueBtn">Lanjutkan</button></div>
-    <h2>Ringkasan</h2>
-    <div class="grid" id="homeStats"></div>
-    <h2>Pilih bahasa</h2>
-    <div class="grid" id="homeLangs"></div>
+    <div class="home-main">
+      <h1>Halo, <span id="homeName"></span></h1>
+      <p>Lanjutkan dari materi terakhir, atau pilih bahasa di bawah.</p>
+      <div class="row"><button class="btn" id="continueBtn">Lanjutkan</button></div>
+      <h2>Ringkasan</h2>
+      <div class="grid" id="homeStats"></div>
+      <h2>Pilih bahasa</h2>
+      <div class="grid" id="homeLangs"></div>
+    </div>
+    <aside class="home-side">
+      <h2>Materi berikutnya</h2>
+      <div id="homeNext"></div>
+      <h2>Aktivitas 7 hari</h2>
+      <div class="bars" id="homeBars"></div>
+      <div class="bar-labels" id="homeBarLabels"></div>
+      <h2>Kemajuan per bahasa</h2>
+      <div id="homeProgress"></div>
+    </aside>
   </section>
 
+  <!-- BELAJAR -->
   <section id="v-learn" class="hidden">
     <h1>Belajar</h1>
     <div class="row" id="langTabs"></div>
@@ -86,6 +102,7 @@
     </div>
   </section>
 
+  <!-- PROGRES -->
   <section id="v-progress" class="hidden">
     <h1>Progres saya</h1>
     <div class="grid" id="myStats"></div>
@@ -93,6 +110,7 @@
     <div class="scroll"><table><thead><tr><th>Bahasa</th><th>Disetujui</th><th>Persen</th></tr></thead><tbody id="progTable"></tbody></table></div>
   </section>
 
+  <!-- ADMIN -->
   <section id="v-admin" class="hidden">
     <h1>Dashboard admin</h1>
     <div class="row">
