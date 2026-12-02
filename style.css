@@ -248,6 +248,29 @@ p { margin: 0 0 12px; color: var(--muted); max-width: 66ch; }
 #homeLangs .card:hover { transform: none; border-color: var(--accent); background: var(--accent-soft); }
 #homeLangs .card p { color: var(--muted); }
 
+/* ---------- Beranda: dua kolom ---------- */
+#v-home { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+.home-main { min-width: 0; }
+.home-side { position: sticky; top: 24px; }
+.home-side h2 { margin-top: 0; }
+.home-side h2 + div { margin-bottom: 4px; }
+.next-item {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%;
+  text-align: left; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; margin-bottom: 8px;
+  cursor: pointer; transition: border-color .15s, background-color .15s;
+}
+.next-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.next-lang { grid-column: 1 / -1; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.next-title { font-size: 14px; font-weight: 600; }
+#homeBars { height: 120px; margin-top: 0; }
+#homeBarLabels { padding: 0 14px; margin-bottom: 18px; }
+.prog-row { margin-bottom: 14px; }
+.prog-head { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; color: var(--ink); }
+.prog-head span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.track { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s ease; }
+
 /* ---------- Tombol ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -469,6 +492,8 @@ td select { max-width: 150px; margin: 0; padding: 5px 9px; font-size: 13px; }
   h1 { font-size: 26px; }
   #continueBtn { min-width: 0; width: 100%; }
   #homeStats { grid-template-columns: 1fr; }
+  #v-home { grid-template-columns: 1fr; gap: 0; }
+  .home-side { position: static; margin-top: 12px; }
   #homeStats .card { border-right: 0; border-bottom: 1px solid var(--line); }
   #homeStats .card:last-child { border-bottom: 0; }
   .cert { padding: 24px 20px; }
