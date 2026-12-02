@@ -314,6 +314,41 @@ const $ = id => document.getElementById(id);
     $("homeLangs").querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
       cur = { lang: b.dataset.lang, lesson: null }; go("learn");
     }));
+ 
+    renderHomeSide();
+  }
+
+  // Kolom kanan Beranda: materi berikutnya, aktivitas 7 hari, dan progres per bahasa
+  function renderHomeSide() {
+    const isDone = l => subs[l.id] && subs[l.id].status === "approved";
+    const nextList = lessons.filter(l => unlocked(l) && !isDone(l)).slice(0, 3);
+    $("homeNext").innerHTML = nextList.length
+      ? nextList.map(l => `<button class="next-item" data-id="${l.id}" data-lang="${l.lang}">
+          <span class="next-lang">${esc(LANGS[l.lang])}</span>
+          <span class="next-title">${esc(l.title)}</span>
+          <span class="badge">${statusOf(l)}</span></button>`).join("")
+      : `<p class="q">Tidak ada materi yang sedang berjalan.</p>`;
+    $("homeNext").querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", () => {
+      cur = { lang: b.dataset.lang, lesson: Number(b.dataset.id) }; go("learn");
+    }));
+
+    const days = Array.from({ length: 7 }, (_, n) => new Date(Date.now() - (6 - n) * 86400000));
+    const counts = days.map(d => {
+      const k = d.toISOString().slice(0, 10);
+      return Object.values(subs).filter(s => s.created_at && s.created_at.slice(0, 10) === k).length;
+    });
+    const max = Math.max(1, ...counts);
+    $("homeBars").innerHTML = counts.map((c, i) =>
+      `<div class="bar" style="height:${Math.max(4, c / max * 100)}%" title="${c} kiriman"></div>`).join("");
+    $("homeBarLabels").innerHTML = days.map(d =>
+      `<div class="bar-label">${d.toLocaleDateString("id-ID", { weekday: "short" })}</div>`).join("");
+
+    $("homeProgress").innerHTML = Object.keys(LANGS).map(k => {
+      const ls = langLessons(k), n = ls.filter(isDone).length, pct = ls.length ? Math.round(n / ls.length * 100) : 0;
+      return `<div class="prog-row">
+        <div class="prog-head"><span>${esc(LANGS[k])}</span><span>${n} dari ${ls.length}</span></div>
+        <div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+    }).join("");
   }
 
   // ---------- Belajar ----------
