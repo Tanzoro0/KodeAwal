@@ -77,8 +77,8 @@ header > .nav {
 .wrap { padding: 0; }
 main.wrap {
   margin-left: var(--side);
-  max-width: 1000px;
-  padding: 40px 48px 72px;
+  max-width: none;
+  padding: 40px 56px 72px;
 }
 main > section:not(.hidden) { animation: enter .3s ease both; }
 @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -249,7 +249,7 @@ p { margin: 0 0 12px; color: var(--muted); max-width: 66ch; }
 #homeLangs .card p { color: var(--muted); }
 
 /* ---------- Beranda: dua kolom ---------- */
-#v-home { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+#v-home { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; }
 .home-main { min-width: 0; }
 .home-side { position: sticky; top: 24px; }
 .home-side h2 { margin-top: 0; }
